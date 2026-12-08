@@ -10,9 +10,9 @@
                     {
                         "id":  "lineare-algebra",
                         "name":  "Lineare Algebra (Robotik)",
-                        "beschreibung":  "Rechenregeln, Rotationen und homogene Transformationen",
+                        "beschreibung":  "Rechenregeln, Rotationen, Transformationen, Kinematik, Jacobi, Bahnplanung und Regelung",
                         "symbol":  "🤖",
-                        "anzahl":  70
+                        "anzahl":  122
                     }
                 ]
 }
