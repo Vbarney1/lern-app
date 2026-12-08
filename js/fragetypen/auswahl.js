@@ -40,7 +40,7 @@ export default {
         if (index === frage.richtig) knopf.classList.add('option--richtig');
         else if (index === i) knopf.classList.add('option--falsch');
       }
-      zeigeAufloesung(container, { richtig, erklaerung: frage.erklaerung },
+      zeigeAufloesung(container, { richtig, erklaerung: frage.erklaerung, nachschlagen: frage._nachschlagen },
         () => beiAntwort({ richtig, details: { gewaehlt: frage.optionen[i] } }));
     }
   },

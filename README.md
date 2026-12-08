@@ -56,6 +56,12 @@ Optional bei `auswahl` und `matrix`: `erklaerung` (wird nach der Antwort gezeigt
 Bei `matrix` zusätzlich `beschriftung` (Name vor dem Eingabefeld), `tastatur`
 (`"einfach"` = nur −1/0/1, `"voll"` = Ziffern; Standard: automatisch) und `toleranz`.
 
+**Nachschlagen:** Ein Fach kann oben `"themen": { "inverse": { "titel": "…", "text": "…" } }`
+enthalten. Fragen verweisen mit `"themen": ["inverse"]` darauf. Nach dem Antworten erscheint
+dann „📖 Nachschlagen: …“ zum Aufklappen.
+
+**Indizes:** `ᵃT_b`, `e_y` oder `T_neu` schreiben – angezeigt wird der Teil nach `_` tiefgestellt.
+
 ## Fragen melden / aussortieren
 
 Unter jeder Frage gibt es „⚑ Frage melden / aussortieren“. Die Frage verschwindet

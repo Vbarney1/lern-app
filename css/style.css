@@ -305,3 +305,22 @@ h2 { font-size: 1.05rem; color: var(--text-leise); font-weight: 600; margin: 8px
 /* Formeln nicht mittendrin umbrechen */
 .formel { white-space: nowrap; }
 .tastatur:not(.tastatur--einfach) .taste { min-height: 44px; }
+
+/* Kein Zoom bei schnellem Doppeltippen (Zwei-Finger-Zoom bleibt möglich) */
+html, body, button, .zelle, .taste { touch-action: manipulation; }
+
+/* Tiefgestellte Indizes (ᵃT_b) ohne die Zeilenhöhe zu verschieben */
+sub { font-size: 0.72em; line-height: 0; vertical-align: -0.25em; }
+
+/* Nachschlagen (aufklappbar nach der Antwort) */
+.nachschlagen {
+  border-top: 1px solid var(--rand);
+  padding-top: 10px;
+}
+.nachschlagen summary {
+  cursor: pointer;
+  color: var(--akzent);
+  font-weight: 600;
+  list-style-position: inside;
+}
+.nachschlagen__text { margin: 10px 0 0; white-space: pre-line; font-size: 0.95rem; }

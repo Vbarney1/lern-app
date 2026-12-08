@@ -15,7 +15,7 @@
 // Eine einzelne Zahl ist einfach eine 1×1-Lösung: [[5]].
 
 import { el } from '../dom.js';
-import { zeigeMatrix, zeigeGegebeneMatrizen, formatiereZahl, formelText } from '../matrixanzeige.js';
+import { zeigeMatrix, zeigeGegebeneMatrizen, formatiereZahl, formelText, matrixName } from '../matrixanzeige.js';
 import { zeigeAufloesung } from './gemeinsam.js';
 
 const TASTEN_EINFACH = ['−1', '0', '1', '⌫'];
@@ -68,7 +68,7 @@ export default {
     container.append(
       el('div', { class: 'aufgabe' }, el('p', { class: 'aufgabe__text' }, formelText(frage.frage)), zeigeGegebeneMatrizen(frage)),
       el('div', { class: 'matrixblock matrixblock--eingabe' },
-        frage.beschriftung ? el('span', { class: 'matrixblock__name' }, `${frage.beschriftung} =`) : null,
+        frage.beschriftung ? matrixName(frage.beschriftung) : null,
         raster),
       bedienung,
     );
@@ -140,7 +140,7 @@ export default {
       const extra = richtig ? null : el('div', { class: 'loesung' },
         el('span', { class: 'loesung__titel' }, 'Richtig wäre:'),
         zeigeMatrix(frage.loesung, frage.beschriftung));
-      zeigeAufloesung(container, { richtig, erklaerung: frage.erklaerung, extra },
+      zeigeAufloesung(container, { richtig, erklaerung: frage.erklaerung, extra, nachschlagen: frage._nachschlagen },
         () => beiAntwort({ richtig, details: { eingabe: zahlen.map(formatiereZahl).join(' ') } }));
     }
   },
