@@ -100,8 +100,11 @@ Leitner-System in `js/wiederholung.js`:
 | 6   | 60 Tagen (Maximum, die Frage kommt immer wieder) |
 
 „Gewusst“ bedeutet eine Box höher, „Nicht gewusst“ zurück auf Box 0.
-Eine Runde besteht aus fälligen Fragen, dann neuen, und wird bei Bedarf mit
-den als Nächstes fälligen aufgefüllt.
+
+Eine 10er-Runde mischt drei Töpfe mit festen Anteilen (`ANTEILE` in `js/wiederholung.js`):
+2 × zuletzt falsch und wieder dran, 3 × Wiederholung, 5 × neu.
+Ist ein Topf zu klein, füllen die anderen auf (zuletzt die Fragen, die als Nächstes dran wären).
+So verdrängen Wiederholungen nach einer Pause nie die neuen Fragen.
 
 ---
 

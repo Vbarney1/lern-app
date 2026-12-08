@@ -36,31 +36,56 @@ export function naechsterStand(stand, richtig, jetzt = Date.now()) {
   };
 }
 
-// Stellt eine Lernrunde zusammen. Reihenfolge der Auswahl:
-//   1. fällige Fragen (am längsten überfällig, niedrigste Box zuerst)
-//   2. neue Fragen (noch nie beantwortet, zufällig – für eine bunte Mischung)
-//   3. falls dann noch Platz ist: die Fragen, die als nächstes fällig würden
-// Punkt 3 sorgt dafür, dass man immer eine volle Runde lernen kann.
+// Anteile einer Runde, solange es von allem genug gibt (bei 10 Fragen: 2 / 3 / 5).
+export const ANTEILE = { falsch: 0.2, wiederholen: 0.3, neu: 0.5 };
+
+// Stellt eine Lernrunde aus drei Töpfen zusammen:
+//   falsch       – zuletzt NICHT gewusst und wieder dran (Box 0)
+//   wiederholen  – zuletzt gewusst und laut Plan wieder dran
+//   neu          – noch nie beantwortet (zufällig gezogen)
+// Jeder Topf bekommt seinen Anteil. Reicht ein Topf nicht, füllen die anderen auf
+// (Reihenfolge: falsch, wiederholen, neu), danach die Fragen, die als nächstes
+// dran wären – so gibt es immer eine volle Runde. Neue Fragen werden also nach
+// einer Pause nicht mehr komplett von Wiederholungen verdrängt.
 export function stelleRundeZusammen(fachId, fragen, fortschritt, anzahl, jetzt = Date.now()) {
-  const faellig = [];
+  const falsch = [];
+  const wiederholen = [];
   const neu = [];
   const spaeter = [];
 
   for (const frage of fragen) {
     const stand = fortschritt[schluessel(fachId, frage.id)];
     if (!stand) neu.push(frage);
-    else if (stand.faellig <= jetzt) faellig.push({ frage, stand });
-    else spaeter.push({ frage, stand });
+    else if (stand.faellig > jetzt) spaeter.push({ frage, stand });
+    else if (stand.box === 0) falsch.push({ frage, stand });
+    else wiederholen.push({ frage, stand });
   }
 
-  faellig.sort((a, b) => a.stand.box - b.stand.box || a.stand.faellig - b.stand.faellig);
+  // Am längsten überfällige zuerst; bei den Wiederholungen niedrige Boxen (unsicherer) zuerst.
+  falsch.sort((a, b) => a.stand.faellig - b.stand.faellig);
+  wiederholen.sort((a, b) => a.stand.box - b.stand.box || a.stand.faellig - b.stand.faellig);
   spaeter.sort((a, b) => a.stand.faellig - b.stand.faellig);
 
-  const auswahl = [
-    ...faellig.map((x) => x.frage),
-    ...mische(neu),
-    ...spaeter.map((x) => x.frage),
-  ].slice(0, anzahl);
+  const toepfe = {
+    falsch: falsch.map((x) => x.frage),
+    wiederholen: wiederholen.map((x) => x.frage),
+    neu: mische(neu),
+  };
+
+  const quote = {
+    falsch: Math.round(anzahl * ANTEILE.falsch),
+    wiederholen: Math.round(anzahl * ANTEILE.wiederholen),
+  };
+  quote.neu = anzahl - quote.falsch - quote.wiederholen;
+
+  // 1. Jeder Topf bis zu seinem Anteil
+  const auswahl = [];
+  for (const name of ['falsch', 'wiederholen', 'neu']) {
+    auswahl.push(...toepfe[name].splice(0, quote[name]));
+  }
+  // 2. Freie Plätze mit dem Rest auffüllen
+  const rest = [...toepfe.falsch, ...toepfe.wiederholen, ...toepfe.neu, ...spaeter.map((x) => x.frage)];
+  auswahl.push(...rest.slice(0, anzahl - auswahl.length));
 
   return mische(auswahl);
 }
