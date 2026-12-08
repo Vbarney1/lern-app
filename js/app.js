@@ -56,6 +56,8 @@ async function zeigeStart() {
     return;
   }
 
+  raeumeAussortierteAuf(faecher);
+
   const fortschritt = leseFortschritt();
   const liste = el('ul', { class: 'faecher' });
   for (const { meta, fach } of faecher) {
@@ -69,7 +71,7 @@ async function zeigeStart() {
         el('span', { class: 'fach__symbol', 'aria-hidden': 'true' }, fach.symbol || '📚'),
         el('span', { class: 'fach__text' },
           el('strong', {}, fach.name),
-          el('small', {}, `${s.gesamt} Fragen · ${s.faellig} fällig · ${s.neu} neu`)),
+          el('small', {}, `${s.gesamt} Fragen · ${s.neu} neu · ${s.faellig} zum Wiederholen`)),
         el('span', { class: 'fach__pfeil', 'aria-hidden': 'true' }, '›'))));
   }
 
@@ -78,6 +80,16 @@ async function zeigeStart() {
   if (anzahlAus) {
     app.append(el('button', { class: 'textknopf', type: 'button', onclick: zeigeAussortierte },
       `Aussortierte Fragen (${anzahlAus})`));
+  }
+}
+
+// Aussortierte Einträge entfernen, deren Frage es nicht mehr gibt
+// (z. B. weil sie verbessert wurde und eine neue ID bekommen hat).
+function raeumeAussortierteAuf(faecher) {
+  const geladen = new Map(faecher.filter((x) => x.fach).map((x) => [x.fach.id, new Set(x.fach.fragen.map((f) => f.id))]));
+  for (const [key, e] of Object.entries(leseAussortiert())) {
+    const ids = geladen.get(e.fachId);
+    if (ids && !ids.has(e.frageId)) nimmWiederAuf(key);
   }
 }
 
@@ -146,7 +158,7 @@ function erfasseAntwort(fachId, frage, richtig, details) {
 }
 
 // ---------------------------------------------------------------
-// Frage melden → aussortieren + Feedback an Supabase
+// Frage melden → Feedback an Supabase (optional zusätzlich aussortieren)
 // ---------------------------------------------------------------
 function meldeFormular(runde, frage, meldeKnopf) {
   let grund = null;
@@ -158,12 +170,16 @@ function meldeFormular(runde, frage, meldeKnopf) {
   const kommentar = el('textarea', { class: 'kommentar', rows: '3',
     placeholder: 'Was stört dich? (optional – hilft beim Verbessern)' });
   const senden = el('button', { class: 'knopf', type: 'button', disabled: true, onclick: absenden },
-    'Aussortieren & Feedback senden');
+    'Feedback senden');
+  const aussortieren = el('input', { type: 'checkbox', onchange: () => {
+    senden.textContent = aussortieren.checked ? 'Aussortieren & Feedback senden' : 'Feedback senden';
+  } });
 
   const formular = el('div', { class: 'meldung' },
-    el('strong', {}, 'Was ist mit dieser Frage?'),
+    el('strong', {}, 'Feedback zu dieser Frage'),
     el('div', { class: 'chips' }, chips),
     kommentar,
+    el('label', { class: 'haekchen' }, aussortieren, ' Frage nicht mehr anzeigen (aussortieren)'),
     el('div', { class: 'knopfspalte' },
       senden,
       el('button', { class: 'knopf knopf--zweit', type: 'button', onclick: () => formular.replaceWith(meldeKnopf) }, 'Abbrechen')));
@@ -173,9 +189,6 @@ function meldeFormular(runde, frage, meldeKnopf) {
     const fachId = runde.fach.id;
     const text = frageText(frage);
     const notiz = kommentar.value.trim();
-    sortiereAus(schluessel(fachId, frage.id), {
-      fachId, fachName: runde.fach.name, frageId: frage.id, text, grund, kommentar: notiz, zeit: Date.now(),
-    });
     reiheEin({
       id: neueId(),
       geraet_id: geraetId(),
@@ -188,7 +201,16 @@ function meldeFormular(runde, frage, meldeKnopf) {
     }, 'feedback');
     synchronisiere();
 
-    // Frage aus der laufenden Runde nehmen, nächste anzeigen.
+    // Nur Feedback: Frage bleibt, kurze Bestätigung statt Formular.
+    if (!aussortieren.checked) {
+      formular.replaceWith(el('p', { class: 'hinweis bestaetigung' }, '✓ Danke! Feedback gespeichert – die Frage bleibt in deinen Runden.'));
+      return;
+    }
+
+    // Aussortieren: Frage merken, aus der laufenden Runde nehmen, nächste anzeigen.
+    sortiereAus(schluessel(fachId, frage.id), {
+      fachId, fachName: runde.fach.name, frageId: frage.id, text, grund, kommentar: notiz, zeit: Date.now(),
+    });
     runde.fragen.splice(runde.index, 1);
     if (!runde.fragen.length) return zeigeStart();
     zeigeFrage(runde);

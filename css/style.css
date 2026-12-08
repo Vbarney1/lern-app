@@ -324,3 +324,7 @@ sub { font-size: 0.72em; line-height: 0; vertical-align: -0.25em; }
   list-style-position: inside;
 }
 .nachschlagen__text { margin: 10px 0 0; white-space: pre-line; font-size: 0.95rem; }
+
+.haekchen { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.haekchen input { width: 20px; height: 20px; }
+.bestaetigung { text-align: center; margin-top: 20px; color: var(--gut); }
