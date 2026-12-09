@@ -48,6 +48,19 @@ export function leseFortschritt() {
   return lese(SCHLUESSEL.fortschritt, {});
 }
 
+export function ersetzeFortschritt(fortschritt) {
+  schreibe(SCHLUESSEL.fortschritt, fortschritt);
+}
+
+// Beim Benutzerwechsel auf diesem Gerät die Daten des vorherigen Benutzers entfernen.
+export function wechsleBenutzer(userId) {
+  const vorher = localStorage.getItem('lernapp.benutzer');
+  if (vorher && vorher !== userId) {
+    for (const k of [SCHLUESSEL.fortschritt, SCHLUESSEL.warteschlange, SCHLUESSEL.aussortiert]) localStorage.removeItem(k);
+  }
+  localStorage.setItem('lernapp.benutzer', userId);
+}
+
 export function setzeStand(schluessel, stand) {
   const alle = leseFortschritt();
   alle[schluessel] = stand;

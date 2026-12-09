@@ -36,6 +36,18 @@ export function naechsterStand(stand, richtig, jetzt = Date.now()) {
   };
 }
 
+// Lernstand aus einer Liste von Antworten berechnen (chronologisch abspielen).
+// antworten: [{ fach_id, frage_id, richtig, beantwortet_am }]
+export function fortschrittAusAntworten(antworten) {
+  const sortiert = [...antworten].sort((a, b) => Date.parse(a.beantwortet_am) - Date.parse(b.beantwortet_am));
+  const fortschritt = {};
+  for (const a of sortiert) {
+    const key = schluessel(a.fach_id, a.frage_id);
+    fortschritt[key] = naechsterStand(fortschritt[key], a.richtig, Date.parse(a.beantwortet_am));
+  }
+  return fortschritt;
+}
+
 // Anteile einer Runde, solange es von allem genug gibt (bei 10 Fragen: 2 / 3 / 5).
 export const ANTEILE = { falsch: 0.2, wiederholen: 0.3, neu: 0.5 };
 

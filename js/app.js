@@ -7,9 +7,12 @@ import { holeFragetyp, frageText } from './fragetypen/index.js';
 import { stelleRundeZusammen, statistik, naechsterStand, schluessel } from './wiederholung.js';
 import {
   geraetId, neueId, leseFortschritt, setzeStand, reiheEin, bitteUmDauerhaftenSpeicher,
-  leseAussortiert, sortiereAus, nimmWiederAuf,
+  leseAussortiert, sortiereAus, nimmWiederAuf, leseWarteschlange, wechsleBenutzer,
 } from './speicher.js';
-import { synchronisiere, starteAutoSync, beiStatusAenderung } from './sync.js';
+import {
+  synchronisiere, starteAutoSync, beiStatusAenderung, ladeLernstand, beiLernstandGeladen, holeAlle,
+} from './sync.js';
+import { anmelden, abmelden, istAngemeldet, istAdmin, sitzung, aktualisiereRolle } from './auth.js';
 
 const app = document.getElementById('app');
 const titel = document.getElementById('titel');
@@ -20,9 +23,22 @@ const GRUENDE = ['Fehlerhaft / falsch', 'Unverständlich', 'Zu leicht', 'Zu schw
 
 zurueck.addEventListener('click', () => zeigeStart());
 
-function setzeKopf(text, mitZurueck) {
+let aktuelleSeite = '';
+
+function setzeKopf(text, mitZurueck, seite = '') {
   titel.textContent = text;
   zurueck.hidden = !mitZurueck;
+  aktuelleSeite = seite;
+}
+
+// Fächer laden (für Start, Statistik …)
+async function ladeAlleFaecher() {
+  const metas = await ladeFaecherListe();
+  const ergebnisse = await Promise.allSettled(metas.map(ladeFach));
+  return metas.map((meta, i) => ({
+    meta,
+    fach: ergebnisse[i].status === 'fulfilled' ? ergebnisse[i].value : null,
+  }));
 }
 
 // Fragen eines Fachs ohne die aussortierten.
@@ -35,17 +51,13 @@ function aktiveFragen(fach) {
 // Startseite: Fächerauswahl
 // ---------------------------------------------------------------
 async function zeigeStart() {
-  setzeKopf('Lernen', false);
-  app.replaceChildren(el('p', { class: 'hinweis' }, 'Lade Fächer …'));
+  if (!istAngemeldet()) return zeigeAnmeldung();
+  setzeKopf('Lernen', false, 'start');
+  if (!app.querySelector('.faecher')) app.replaceChildren(el('p', { class: 'hinweis' }, 'Lade Fächer …'));
 
   let faecher;
   try {
-    const metas = await ladeFaecherListe();
-    const ergebnisse = await Promise.allSettled(metas.map(ladeFach));
-    faecher = metas.map((meta, i) => ({
-      meta,
-      fach: ergebnisse[i].status === 'fulfilled' ? ergebnisse[i].value : null,
-    }));
+    faecher = await ladeAlleFaecher();
   } catch (e) {
     app.replaceChildren(el('p', { class: 'fehler' }, 'Fächer konnten nicht geladen werden: ', e.message));
     return;
@@ -75,11 +87,137 @@ async function zeigeStart() {
         el('span', { class: 'fach__pfeil', 'aria-hidden': 'true' }, '›'))));
   }
 
-  const anzahlAus = Object.keys(leseAussortiert()).length;
+  if (aktuelleSeite !== 'start') return; // inzwischen woandershin gewechselt
   app.replaceChildren(el('h2', {}, 'Fach wählen'), liste);
-  if (anzahlAus) {
-    app.append(el('button', { class: 'textknopf', type: 'button', onclick: zeigeAussortierte },
-      `Aussortierte Fragen (${anzahlAus})`));
+
+  // Admin-Bereich (nur für dich)
+  if (istAdmin()) {
+    const anzahlAus = Object.keys(leseAussortiert()).length;
+    app.append(el('div', { class: 'adminleiste' },
+      el('h2', {}, 'Admin'),
+      el('button', { class: 'knopf knopf--zweit', type: 'button', onclick: zeigeFeedbackPostfach }, '📬 Feedback-Postfach'),
+      el('button', { class: 'knopf knopf--zweit', type: 'button', onclick: zeigeStatistik }, '📊 Statistik'),
+      anzahlAus ? el('button', { class: 'knopf knopf--zweit', type: 'button', onclick: zeigeAussortierte },
+        `🗂 Aussortierte Fragen (${anzahlAus})`) : null));
+  }
+
+  app.append(el('p', { class: 'konto' },
+    `Angemeldet als ${sitzung()?.email ?? '?'} · `,
+    el('button', { class: 'textknopf textknopf--inline', type: 'button', onclick: frageAbmelden }, 'Abmelden')));
+}
+
+// ---------------------------------------------------------------
+// Anmeldung
+// ---------------------------------------------------------------
+function zeigeAnmeldung(meldung = '') {
+  setzeKopf('Anmelden', false, 'anmeldung');
+  const email = el('input', { class: 'eingabe', type: 'email', autocomplete: 'username', placeholder: 'E-Mail', required: true });
+  const passwort = el('input', { class: 'eingabe', type: 'password', autocomplete: 'current-password', placeholder: 'Passwort', required: true });
+  const fehler = el('p', { class: 'fehler' }, meldung);
+  const knopf = el('button', { class: 'knopf', type: 'submit' }, 'Anmelden');
+
+  const formular = el('form', { class: 'anmeldung', onsubmit: async (e) => {
+    e.preventDefault();
+    knopf.disabled = true;
+    knopf.textContent = 'Melde an …';
+    fehler.textContent = '';
+    try {
+      const s = await anmelden(email.value.trim(), passwort.value);
+      wechsleBenutzer(s.user_id);
+      await synchronisiere();
+      await ladeLernstand();
+      zeigeStart();
+    } catch (err) {
+      fehler.textContent = err.message;
+      knopf.disabled = false;
+      knopf.textContent = 'Anmelden';
+    }
+  } },
+  el('p', { class: 'hinweis' }, 'Melde dich mit den Zugangsdaten an, die du bekommen hast.'),
+  email, passwort, fehler, knopf);
+
+  app.replaceChildren(formular);
+}
+
+async function frageAbmelden() {
+  const offen = leseWarteschlange().length;
+  const text = offen
+    ? `Es gibt noch ${offen} nicht hochgeladene Antwort(en). Beim Abmelden gehen sie verloren. Trotzdem abmelden?`
+    : 'Wirklich abmelden?';
+  if (!confirm(text)) return;
+  await abmelden();
+  zeigeAnmeldung();
+}
+
+// ---------------------------------------------------------------
+// Admin: Feedback-Postfach und Statistik
+// ---------------------------------------------------------------
+async function zeigeFeedbackPostfach() {
+  setzeKopf('Feedback', true, 'feedback');
+  app.replaceChildren(el('p', { class: 'hinweis' }, 'Lade Feedback …'));
+  try {
+    const eintraege = await holeAlle('feedback?select=frage_id,frage_text,grund,kommentar,erstellt_am&order=erstellt_am.desc');
+    if (aktuelleSeite !== 'feedback') return;
+    if (!eintraege.length) return app.replaceChildren(el('p', { class: 'hinweis' }, 'Noch kein Feedback vorhanden.'));
+    app.replaceChildren(
+      el('p', { class: 'hinweis' }, `${eintraege.length} Meldung(en). Sag Claude „schau ins Feedback“, dann werden die Fragen verbessert.`),
+      el('ul', { class: 'aussortiert' }, eintraege.map((e) => el('li', { class: 'aussortiert__eintrag' },
+        el('strong', {}, e.frage_text || e.frage_id),
+        el('small', {}, `${e.frage_id} · ${e.grund} · ${new Date(e.erstellt_am).toLocaleDateString('de-DE')}`),
+        e.kommentar ? el('p', { class: 'aussortiert__kommentar' }, `„${e.kommentar}“`) : null))),
+    );
+  } catch (e) {
+    app.replaceChildren(el('p', { class: 'fehler' }, 'Feedback konnte nicht geladen werden (offline?). ', e.message));
+  }
+}
+
+async function zeigeStatistik() {
+  setzeKopf('Statistik', true, 'statistik');
+  app.replaceChildren(el('p', { class: 'hinweis' }, 'Lade Statistik …'));
+  try {
+    const [antworten, faecher] = await Promise.all([
+      holeAlle('antworten?select=fach_id,frage_id,richtig,user_id&user_id=not.is.null'),
+      ladeAlleFaecher(),
+    ]);
+    if (aktuelleSeite !== 'statistik') return;
+
+    const texte = new Map();
+    for (const { fach } of faecher) if (fach) for (const f of fach.fragen) texte.set(schluessel(fach.id, f.id), { fach: fach.name, text: frageText(f) });
+
+    const proFrage = new Map();
+    const proNutzer = new Map();
+    for (const a of antworten) {
+      const key = schluessel(a.fach_id, a.frage_id);
+      const s = proFrage.get(key) ?? { gesamt: 0, falsch: 0 };
+      s.gesamt++;
+      if (!a.richtig) s.falsch++;
+      proFrage.set(key, s);
+      proNutzer.set(a.user_id, (proNutzer.get(a.user_id) ?? 0) + 1);
+    }
+
+    const schwierig = [...proFrage.entries()]
+      .filter(([key, s]) => s.gesamt >= 3 && texte.has(key))
+      .map(([key, s]) => ({ key, ...s, quote: s.falsch / s.gesamt }))
+      .sort((a, b) => b.quote - a.quote || b.gesamt - a.gesamt)
+      .slice(0, 15);
+
+    const ich = sitzung()?.user_id;
+    const nutzerZeilen = [...proNutzer.entries()].sort((a, b) => b[1] - a[1])
+      .map(([id, n], i) => el('li', {}, `${id === ich ? 'Du' : `Nutzer ${i + 1}`}: ${n} Antworten`));
+
+    app.replaceChildren(
+      el('div', { class: 'aufgabe' },
+        el('p', { class: 'aufgabe__text' }, `${antworten.length} Antworten von ${proNutzer.size} Nutzer(n)`),
+        el('ul', { class: 'statliste' }, nutzerZeilen)),
+      el('h2', {}, 'Am häufigsten falsch (ab 3 Antworten)'),
+      schwierig.length
+        ? el('ul', { class: 'aussortiert' }, schwierig.map((s) => el('li', { class: 'aussortiert__eintrag' },
+          el('strong', {}, texte.get(s.key).text),
+          el('small', {}, `${texte.get(s.key).fach} · ${Math.round(s.quote * 100)} % falsch (${s.falsch} von ${s.gesamt})`))))
+        : el('p', { class: 'hinweis' }, 'Noch zu wenige Antworten.'),
+    );
+  } catch (e) {
+    app.replaceChildren(el('p', { class: 'fehler' }, 'Statistik konnte nicht geladen werden (offline?). ', e.message));
   }
 }
 
@@ -119,7 +257,7 @@ function zeigeFrage(runde) {
       el('div', { class: 'balken__fuellung', style: `width:${(runde.index / runde.fragen.length) * 100}%` })),
     el('p', { class: 'zaehler' }, `Frage ${runde.index + 1} von ${runde.fragen.length}`),
     buehne,
-    meldeKnopf,
+    istAdmin() ? meldeKnopf : null,
   );
   window.scrollTo(0, 0);
 
@@ -254,6 +392,8 @@ beiStatusAenderung((s) => {
   if (!s.konfiguriert) {
     text = 'lokal';
     hinweis = 'Supabase ist noch nicht eingerichtet (js/config.js). Antworten werden nur lokal gespeichert.';
+  } else if (!s.angemeldet) {
+    text = '';
   } else if (s.laeuft) {
     text = 'Sync …';
   } else if (!s.online) {
@@ -276,6 +416,13 @@ beiStatusAenderung((s) => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker nicht registriert:', e));
 }
+// Neuer Lernstand aus der Cloud → Startseite aktualisieren (nur wenn sie gerade offen ist).
+beiLernstandGeladen(() => { if (aktuelleSeite === 'start') zeigeStart(); });
+
 bitteUmDauerhaftenSpeicher();
+if (istAngemeldet()) {
+  wechsleBenutzer(sitzung().user_id);
+  aktualisiereRolle().then(() => { if (aktuelleSeite === 'start') zeigeStart(); });
+}
 starteAutoSync();
 zeigeStart();

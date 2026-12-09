@@ -62,7 +62,19 @@ dann „📖 Nachschlagen: …“ zum Aufklappen.
 
 **Indizes:** `ᵃT_b`, `e_y` oder `T_neu` schreiben – angezeigt wird der Teil nach `_` tiefgestellt.
 
-## Fragen melden / aussortieren
+## Benutzerkonten
+
+Jeder meldet sich mit E-Mail und Passwort an und hat seinen **eigenen Lernstand**, der in
+Supabase liegt (auch auf einem neuen Gerät wieder da). Selbst-Registrierung ist aus.
+
+**Neuen Kollegen hinzufügen:** Supabase → Authentication → Users → *Add user* → *Create new user*,
+E-Mail + Passwort eintragen, *Auto Confirm User* anhaken. Zugangsdaten weitergeben – fertig.
+
+**Rollen** (Tabelle `profile`): `admin` sieht zusätzlich Melden/Aussortieren, das
+Feedback-Postfach und die Statistik. Alle anderen sind `nutzer` und können nur lernen.
+Einrichtung: `supabase/03-benutzer.sql` im SQL Editor ausführen.
+
+## Fragen melden / aussortieren (nur Admin)
 
 Unter jeder Frage gibt es „⚑ Frage melden / aussortieren“. Die Frage verschwindet
 dann aus den Runden (auf diesem Gerät), und das Feedback (Grund + Kommentar) landet
@@ -179,8 +191,6 @@ Das ist gewollt, damit der Start im Funkloch schnell bleibt.
 
 ## Bekannte Grenzen (Grundgerüst)
 
-- Kein Login: Jedes Gerät bekommt eine zufällige `geraet_id`. Der Lernfortschritt liegt
-  lokal auf dem Gerät. Er lässt sich später aus der Tabelle `antworten` wiederherstellen,
-  sobald es ein Login gibt (Supabase Auth).
-- iOS kann Daten von Web-Apps löschen, die wochenlang nicht geöffnet wurden. Die Antworten
-  liegen dann aber schon in Supabase.
+- Für die erste Anmeldung braucht man Internet; danach geht alles auch offline.
+- iOS kann Daten von Web-Apps löschen, die wochenlang nicht geöffnet wurden. Dann einfach
+  neu anmelden – der Lernstand wird aus Supabase wiederhergestellt.

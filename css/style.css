@@ -328,3 +328,22 @@ sub { font-size: 0.72em; line-height: 0; vertical-align: -0.25em; }
 .haekchen { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
 .haekchen input { width: 20px; height: 20px; }
 .bestaetigung { text-align: center; margin-top: 20px; color: var(--gut); }
+
+/* ---------- Anmeldung, Konto, Admin ---------- */
+.anmeldung { display: grid; gap: 12px; max-width: 400px; margin: 24px auto 0; }
+.eingabe {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* verhindert Auto-Zoom auf dem iPhone */
+}
+.anmeldung .fehler:empty { display: none; }
+.adminleiste { display: grid; gap: 10px; margin-top: 28px; }
+.adminleiste h2 { margin-bottom: 0; }
+.konto { margin-top: 28px; text-align: center; color: var(--text-leise); font-size: 0.85rem; }
+.textknopf--inline { display: inline; margin: 0; padding: 0; font-size: inherit; }
+.statliste { margin: 8px 0 0; padding-left: 20px; color: var(--text-leise); }

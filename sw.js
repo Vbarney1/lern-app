@@ -5,7 +5,7 @@
 // geladen und für den nächsten Start gespeichert.
 // Anfragen an Supabase (andere Domain) werden NICHT abgefangen.
 
-const CACHE = 'lernapp-v3'; // bei grundlegenden Änderungen hochzählen
+const CACHE = 'lernapp-v4'; // bei grundlegenden Änderungen hochzählen
 
 const APP_DATEIEN = [
   './',
@@ -13,6 +13,7 @@ const APP_DATEIEN = [
   'manifest.webmanifest',
   'css/style.css',
   'js/app.js',
+  'js/auth.js',
   'js/config.js',
   'js/dom.js',
   'js/inhalte.js',
