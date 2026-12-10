@@ -43,6 +43,10 @@ start.cmd                                 Doppelklick = App lokal starten
 **Wichtig:** Ändere die `id` einer Frage nie nachträglich, denn der Lernfortschritt hängt an ihr.
 Ordner, deren Name mit `_` beginnt, werden ignoriert (praktisch für Entwürfe).
 
+**Stoff vorübergehend ausblenden:** `"ausgeblendeteThemen": ["regelung"]` im Fach blendet alle Fragen
+mit diesem Thema aus (z. B. Kapitel, die in der Vorlesung noch nicht dran waren). Zum Freischalten
+den Eintrag wieder entfernen – der Lernstand bleibt erhalten.
+
 ## Fragetypen
 
 | `typ` | Was der Nutzer macht | Pflichtfelder |
@@ -107,9 +111,7 @@ Leitner-System in `js/wiederholung.js`:
 | 1   | 1 Tag  |
 | 2   | 3 Tagen |
 | 3   | 7 Tagen |
-| 4   | 16 Tagen |
-| 5   | 35 Tagen |
-| 6   | 60 Tagen (Maximum, die Frage kommt immer wieder) |
+| 4   | 15 Tagen (Maximum, die Frage kommt immer wieder) |
 
 „Gewusst“ bedeutet eine Box höher, „Nicht gewusst“ zurück auf Box 0.
 

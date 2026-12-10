@@ -15,9 +15,7 @@ export const INTERVALLE = [
   1 * TAG,
   3 * TAG,
   7 * TAG,
-  16 * TAG,
-  35 * TAG,
-  60 * TAG, // Obergrenze: spätestens alle 2 Monate
+  15 * TAG, // Obergrenze: spätestens alle gut 2 Wochen
 ];
 
 export function schluessel(fachId, frageId) {

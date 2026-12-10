@@ -2,6 +2,7 @@
   "name": "Mathe für Robotik",
   "beschreibung": "Rechenregeln, Rotationen, Transformationen, Kinematik, Jacobi, Bahnplanung und Regelung",
   "symbol": "🤖",
+  "ausgeblendeteThemen": ["regelung", "kraftregelung"],
   "themen": {
     "dimensionen": { "titel": "Dimensionen beim Matrixprodukt",
       "text": "A ist m×n, B ist n×p → A·B ist m×p.\nDie inneren Zahlen (n) müssen gleich sein, das Ergebnis hat die äußeren (m×p).\nMerkhilfe: (m×n)·(n×p) – die beiden n „kürzen sich weg“.\nZeilenvektor: 1×n, Spaltenvektor: n×1.\nPotenzieren (A·A) geht nur bei quadratischen Matrizen (n×n)." },
@@ -454,7 +455,7 @@
     { "id": "la-146", "typ": "matrix", "themen": ["dynamik"], "frage": "Ersatzmodell eines flexiblen Arms: Torsionsfeder K = 100 Nm/rad, Trägheit Θ = 4 kg·m².\nBerechne die Eigenkreisfrequenz ω (in 1/s).",
       "beschriftung": "ω", "loesung": [[5]],
       "erklaerung": "ω = √(K/Θ) = √(100/4) = √25 = 5." },
-    { "id": "la-147", "typ": "auswahl", "themen": ["regelung"], "frage": "Die erste Gliedresonanz liegt bei 50 Hz.\nWelche Abtastfrequenz sollte die Regelung mindestens haben?",
+    { "id": "la-147", "typ": "auswahl", "themen": ["dynamik"], "frage": "Die erste Gliedresonanz liegt bei 50 Hz.\nWelche Abtastfrequenz sollte die Regelung mindestens haben?",
       "optionen": ["Etwa 500–750 Hz (10- bis 15-fach)", "50 Hz", "100 Hz (doppelt, Nyquist reicht)", "5 Hz"], "richtig": 0,
       "erklaerung": "Faustregel aus dem Skript: f_Regel > 10…15 · f_Resonanz." },
     { "id": "la-148", "typ": "matrix", "themen": ["kraftregelung"], "frage": "Hybride Regelung in x, y, z: In y und z wird die Kraft geregelt, S = diag(0, 1, 1).\nBerechne E − S für die Lageregelung.",

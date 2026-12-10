@@ -22,12 +22,16 @@ export async function ladeFach(meta) {
   // Fragen mit unbekanntem Typ (oder fehlenden Feldern) überspringen statt abzustürzen.
   // Nachschlage-Themen ("themen" im Fach, "themen": ["id", …] in der Frage) gleich auflösen.
   const themen = daten.themen ?? {};
-  const fragen = alle.filter(istUnterstuetzt).map((f) => ({
+  // "ausgeblendeteThemen": ["regelung", …] im Fach blendet Fragen zu diesen Themen
+  // vorübergehend aus (z. B. Stoff, der in der Vorlesung noch nicht dran war).
+  const aus = new Set(daten.ausgeblendeteThemen ?? []);
+  const unterstuetzt = alle.filter(istUnterstuetzt);
+  const fragen = unterstuetzt.filter((f) => !(f.themen ?? []).some((t) => aus.has(t))).map((f) => ({
     ...f,
     _nachschlagen: (f.themen ?? []).map((id) => themen[id]).filter(Boolean),
   }));
-  if (fragen.length < alle.length) {
-    console.warn(`[${meta.id}] ${alle.length - fragen.length} Frage(n) übersprungen (unbekannter Typ oder unvollständig).`);
+  if (unterstuetzt.length < alle.length) {
+    console.warn(`[${meta.id}] ${alle.length - unterstuetzt.length} Frage(n) übersprungen (unbekannter Typ oder unvollständig).`);
   }
   return { ...meta, fragen };
 }
