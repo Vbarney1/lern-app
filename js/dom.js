@@ -11,7 +11,7 @@ export function el(tag, eigenschaften = {}, ...kinder) {
     else if (name === 'class') element.className = wert;
     else element.setAttribute(name, wert === true ? '' : wert);
   }
-  for (const kind of kinder.flat()) {
+  for (const kind of kinder.flat(Infinity)) {
     if (kind == null || kind === false) continue;
     element.append(kind instanceof Node ? kind : String(kind));
   }
