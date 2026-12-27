@@ -53,9 +53,10 @@ den Eintrag wieder entfernen – der Lernstand bleibt erhalten.
 |-------|----------------------|---------------|
 | `karteikarte` | umdrehen, selbst bewerten | `vorderseite`, `rueckseite` |
 | `auswahl` | eine von mehreren Antworten wählen (wird gemischt) | `frage`, `optionen`, `richtig` (Index) |
+| `mehrfach` | alle richtigen Antworten ankreuzen (wird gemischt) | `frage`, `optionen`, `richtig` (Liste von Indizes, z. B. `[0, 2]`) |
 | `matrix` | Matrix/Vektor/Zahl über Mini-Tastatur eingeben | `frage`, `loesung` (z. B. `[[0,-1],[1,0]]`, Zahl = `[[5]]`) |
 
-Optional bei `auswahl` und `matrix`: `erklaerung` (wird nach der Antwort gezeigt),
+Optional bei `auswahl`, `mehrfach` und `matrix`: `erklaerung` (wird nach der Antwort gezeigt),
 `matrizen` (gegebene Matrizen anzeigen: `[{ "name": "A", "werte": [[1,2],[3,4]] }]`).
 Bei `matrix` zusätzlich `beschriftung` (Name vor dem Eingabefeld), `tastatur`
 (`"einfach"` = nur −1/0/1, `"voll"` = Ziffern; Standard: automatisch) und `toleranz`.

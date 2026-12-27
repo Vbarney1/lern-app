@@ -5,7 +5,7 @@
 // geladen und für den nächsten Start gespeichert.
 // Anfragen an Supabase (andere Domain) werden NICHT abgefangen.
 
-const CACHE = 'lernapp-v4'; // bei grundlegenden Änderungen hochzählen
+const CACHE = 'lernapp-v5'; // bei grundlegenden Änderungen hochzählen
 
 const APP_DATEIEN = [
   './',
@@ -26,6 +26,7 @@ const APP_DATEIEN = [
   'js/fragetypen/karteikarte.js',
   'js/fragetypen/auswahl.js',
   'js/fragetypen/matrix.js',
+  'js/fragetypen/mehrfach.js',
   'faecher/index.json',
   'icons/icon-180.png',
   'icons/icon-192.png',
@@ -33,9 +34,19 @@ const APP_DATEIEN = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(APP_DATEIEN)));
+  event.waitUntil(richteCacheEin());
   self.skipWaiting();
 });
+
+// App-Dateien und alle Fächer frisch aus dem Netz holen. So reicht EIN Öffnen mit
+// Internet, damit nach einem Update auch neue Fächer offline da sind.
+async function richteCacheEin() {
+  const frisch = (url) => new Request(url, { cache: 'reload' });
+  const cache = await caches.open(CACHE);
+  await cache.addAll(APP_DATEIEN.map(frisch));
+  const { faecher } = await (await cache.match('faecher/index.json')).json();
+  await cache.addAll(faecher.map((f) => frisch(`faecher/${encodeURIComponent(f.id)}/fragen.json`)));
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(

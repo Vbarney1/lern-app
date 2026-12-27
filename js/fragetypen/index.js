@@ -17,8 +17,9 @@
 import karteikarte from './karteikarte.js';
 import auswahl from './auswahl.js';
 import matrix from './matrix.js';
+import mehrfach from './mehrfach.js';
 
-const alleTypen = [karteikarte, auswahl, matrix];
+const alleTypen = [karteikarte, auswahl, matrix, mehrfach];
 
 const register = Object.fromEntries(alleTypen.map((t) => [t.typ, t]));
 

@@ -13,6 +13,13 @@
                         "beschreibung":  "Rechenregeln, Rotationen, Transformationen, Kinematik, Jacobi, Bahnplanung und Regelung",
                         "symbol":  "🤖",
                         "anzahl":  122
+                    },
+                    {
+                        "id":  "schweisstechnik",
+                        "name":  "Schweißtechnik",
+                        "beschreibung":  "Schweißbarkeit, ZTU, Risse, Sprödbruch, Baustähle, Vorwärmen, niedriglegierte und nichtrostende Stähle",
+                        "symbol":  "🔥",
+                        "anzahl":  181
                     }
                 ]
 }
